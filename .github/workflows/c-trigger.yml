@@ -1,0 +1,20 @@
+name: c-trigger
+on:
+  push:
+    branches: [test/c-trigger]
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  open-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: GITHUB_TOKEN opens a PR, tries to approve PR 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          echo "### create child branch"; gh api -i -X POST repos/$GH_REPO/git/refs -f ref=refs/heads/test/c-child -f sha=$GITHUB_SHA | head -1
+          echo "### put file"; gh api -i -X PUT repos/$GH_REPO/contents/tests/c-child.txt -f message="test(c): GITHUB_TOKEN PR" -f branch=test/c-child -f content="$(echo c | base64 -w0)" | head -1
+          echo "### open PR"; gh api -i -X POST repos/$GH_REPO/pulls -f title="test(c): GITHUB_TOKEN PR" -f head=test/c-child -f base=main -f body="Phase 1 probe c" | grep -E '^HTTP|"number"|"message"' | head -5
+          echo "### GITHUB_TOKEN tries to APPROVE PR 1 (authored by th3Wheel)"; gh api -i -X POST repos/$GH_REPO/pulls/1/reviews -f event=APPROVE -f body="approval from GITHUB_TOKEN" | grep -E '^HTTP|message|errors|"state"|"login"' | head -6
