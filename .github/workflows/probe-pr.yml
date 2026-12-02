@@ -1,0 +1,8 @@
+name: probe-pr
+on:
+  pull_request:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "probe-pr ran for ${{ github.event_name }} actor=${{ github.actor }} pr=${{ github.event.pull_request.number }}"
